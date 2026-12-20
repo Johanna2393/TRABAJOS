@@ -1,0 +1,37 @@
+﻿variante,política,c_a,costo,alertas,fraudes_detectados,importe_perdido,ahorro_vs_sin_modelo_%,falsas_alertas,omitidos,importe_cubierto
+GB,"Umbral 0,5",5,3883.19,90,77,3433.19,73.33887631,13,30,11131.8
+GB,Umbral único óptimo,5,3722.49,242,87,2512.49,74.44220696,155,20,12052.5
+GB,Bayes por transacción,5,3247.56,77,39,2862.56,77.7029713,38,68,11702.43
+GB + Platt,"Umbral 0,5",5,3883.19,90,77,3433.19,73.33887631,13,30,11131.8
+GB + Platt,Umbral único óptimo,5,3722.49,242,87,2512.49,74.44220696,155,20,12052.5
+GB + Platt,Bayes por transacción,5,3324.2,138,39,2634.2,77.17677801,99,68,11930.79
+GB balanceado,"Umbral 0,5",5,4274.62,256,87,2994.62,70.6514045,169,20,11570.37
+GB balanceado,Umbral único óptimo,5,7691.48,940,88,2991.48,47.19199945,852,19,11573.51
+GB balanceado,Bayes por transacción,5,43926.66,8727,46,291.66,-201.5907323,8681,61,14273.33
+GB balanceado + Platt,"Umbral 0,5",5,5075.63,84,75,4655.63,65.151847,9,32,9909.36
+GB balanceado + Platt,Umbral único óptimo,5,7691.48,940,88,2991.48,47.19199945,852,19,11573.51
+GB balanceado + Platt,Bayes por transacción,5,3834.81,151,38,3079.81,73.67104269,113,69,11485.18
+GB submuestreo,"Umbral 0,5",5,4053.95,304,87,2533.95,72.16647591,217,20,12031.04
+GB submuestreo,Umbral único óptimo,5,3672.12,106,81,3142.12,74.78803624,25,26,11422.87
+GB submuestreo,Bayes por transacción,5,7026.1,1015,42,1951.1,51.76035136,973,65,12613.89
+GB submuestreo + corrección DP,"Umbral 0,5",5,3660.91,85,75,3235.91,74.86500162,10,32,11329.08
+GB submuestreo + corrección DP,Umbral único óptimo,5,3672.12,106,81,3142.12,74.78803624,25,26,11422.87
+GB submuestreo + corrección DP,Bayes por transacción,5,3189.69,119,40,2594.69,78.10029392,79,67,11970.3
+RL,"Umbral 0,5",5,8843.19,76,53,8463.19,39.28461331,23,54,6101.8
+RL,Umbral único óptimo,5,6056.05,714,92,2486.05,58.42050012,622,15,12078.94
+RL,Bayes por transacción,5,3669.68,188,36,2729.68,74.80478874,152,71,11835.31
+RL + Platt,"Umbral 0,5",5,8843.19,76,53,8463.19,39.28461331,23,54,6101.8
+RL + Platt,Umbral único óptimo,5,6056.05,714,92,2486.05,58.42050012,622,15,12078.94
+RL + Platt,Bayes por transacción,5,3511.94,109,35,2966.94,75.8877967,74,72,11598.05
+RL Ponderada,"Umbral 0,5",5,21462.04,3873,96,2097.04,-47.35361988,3777,11,12467.95
+RL Ponderada,Umbral único óptimo,5,5200.97,544,92,2480.97,64.29129028,452,15,12084.02
+RL Ponderada,Bayes por transacción,5,93053.19,18594,53,83.19,-538.882622,18541,54,14481.8
+RL Ponderada + Platt,"Umbral 0,5",5,3912.25,77,74,3527.25,73.13935677,3,33,11037.74
+RL Ponderada + Platt,Umbral único óptimo,5,5200.97,544,92,2480.97,64.29129028,452,15,12084.02
+RL Ponderada + Platt,Bayes por transacción,5,3204.69,122,40,2594.69,77.99730724,82,67,11970.3
+Random Forest,"Umbral 0,5",5,4709.67,77,75,4324.67,67.66444742,2,32,10240.32
+Random Forest,Umbral único óptimo,5,3309.85,147,85,2574.85,77.27530194,62,22,11990.14
+Random Forest,Bayes por transacción,5,5919.59,657,39,2634.59,59.3574043,618,68,11930.4
+Random Forest + Platt,"Umbral 0,5",5,14569.22,1,1,14564.22,-0.02904224445,0,106,0.77
+Random Forest + Platt,Umbral único óptimo,5,3309.85,147,85,2574.85,77.27530194,62,22,11990.14
+Random Forest + Platt,Bayes por transacción,5,6294.23,718,34,2704.23,56.78520892,684,73,11860.76

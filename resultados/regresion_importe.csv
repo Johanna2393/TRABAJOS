@@ -1,0 +1,3 @@
+﻿modelo,R² entrenamiento,R² prueba,RMSE prueba (log),MAE prueba (log),RMSE prueba (importe),MAE prueba (importe)
+OLS (paramétrico),0.4058589688,0.3430235961,1.339737653,1.063131513,1.460495928e+30,5.005986168e+27
+Random Forest (no paramétrico),0.8816179145,0.7580256096,0.8130730752,0.6071850622,108.7118604,25.10757767

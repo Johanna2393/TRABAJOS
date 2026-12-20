@@ -1,0 +1,4 @@
+﻿modelo,Hosmer-Lemeshow χ²,gl,p HL,"KS residuos cuantílicos vs N(0,1)",p KS
+GLM logit (paramétrico),15.30527282,8,0.05347445415,0.001747195287,0.9569622893
+Random Forest (no paramétrico),3641957.532,8,0,0.003168344963,0.3592352261
+Gradient boosting (no paramétrico),30.88947724,8,0.0001470108372,0.004141136335,0.1076196685

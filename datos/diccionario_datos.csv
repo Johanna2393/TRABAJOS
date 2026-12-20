@@ -1,0 +1,38 @@
+﻿variable,descripción,origen,unidad,tipo,faltantes,valores_únicos,mínimo,máximo,valores / categorías
+Time,Segundos transcurridos desde la primera transacción del dataset,Original,segundos,numérica,0,124592,0.0,172792.0,—
+Amount,"Importe de la transacción (moneda no indicada)",Original,unidades monetarias,numérica,0,32767,0.0,25691.16,—
+Class,"Variable respuesta: 1 = fraude, 0 = legítima",Original,—,numérica,0,2,0.0,1.0,—
+hora_abs,Hora desde la primera transacción (0 a 47),Derivada de Time,horas,numérica,0,48,0.0,47.0,—
+hora_dia,Hora relativa dentro del día (0 a 23); no es la hora del reloj,Derivada de Time,horas,numérica,0,24,0.0,23.0,—
+dia,Jornada de la transacción (Día 1 o Día 2),Derivada de Time,—,categórica,0,2,—,—,"Día 1, Día 2"
+log_amount,Logaritmo de (1 + Amount); corrige la fuerte asimetría del importe,Derivada de Amount,log,numérica,0,32767,0.0,10.154,—
+franja_horaria,"Madrugada, mañana, tarde o noche según la hora relativa",Derivada de hora_dia,—,categórica,0,4,—,—,"Madrugada (0-5h), Mañana (6-11h), Tarde (12-17h), Noche (18-23h)"
+rango_importe,Tramo del importe de la transacción,Derivada de Amount,—,categórica,0,6,—,—,"<=1, 1-10, 10-50, 50-100, 100-500, >500"
+V1,Componente principal 1 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-56.408,2.455,—
+V2,Componente principal 2 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-72.716,22.058,—
+V3,Componente principal 3 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-48.326,9.383,—
+V4,Componente principal 4 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-5.683,16.875,—
+V5,Componente principal 5 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-113.743,34.802,—
+V6,Componente principal 6 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-26.161,73.302,—
+V7,Componente principal 7 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-43.557,120.589,—
+V8,Componente principal 8 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-73.217,20.007,—
+V9,Componente principal 9 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-13.434,15.595,—
+V10,Componente principal 10 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-24.588,23.745,—
+V11,Componente principal 11 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-4.797,12.019,—
+V12,Componente principal 12 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-18.684,7.848,—
+V13,Componente principal 13 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-5.792,7.127,—
+V14,Componente principal 14 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-19.214,10.527,—
+V15,Componente principal 15 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-4.499,8.878,—
+V16,Componente principal 16 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-14.13,17.315,—
+V17,Componente principal 17 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-25.163,9.254,—
+V18,Componente principal 18 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-9.499,5.041,—
+V19,Componente principal 19 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-7.214,5.592,—
+V20,Componente principal 20 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-54.498,39.421,—
+V21,Componente principal 21 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-34.83,27.203,—
+V22,Componente principal 22 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-10.933,10.503,—
+V23,Componente principal 23 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-44.808,22.528,—
+V24,Componente principal 24 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-2.837,4.585,—
+V25,Componente principal 25 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-10.295,7.52,—
+V26,Componente principal 26 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-2.605,3.517,—
+V27,Componente principal 27 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-22.566,31.612,—
+V28,Componente principal 28 obtenido por PCA a partir de variables confidenciales,Original (anonimizada),sin unidad,numérica,0,275663,-15.43,33.848,—

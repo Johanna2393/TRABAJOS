@@ -1,0 +1,5 @@
+﻿prueba,estadístico observado,p permutación,prueba paramétrica,p paramétrico
+Media de log(1+importe): fraude − legítima,-0.3167394908,9.9990001e-05,t de Welch,0.001972681385
+Proporción de importes ≤ 1: fraude − legítima,0.2550449505,9.9990001e-05,χ² de independencia,2.322967191e-71
+Tasa de fraude: día 1 − día 2,0.0004448347651,0.00399960004,χ² de independencia (A3),0.004268731721
+Spearman volumen–tasa por hora,-0.5027179941,0.01269873013,Spearman asintótico (A2),0.01228924806

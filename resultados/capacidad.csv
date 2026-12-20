@@ -1,0 +1,19 @@
+﻿modelo,revisiones,fraudes,falsas,empate
+RL ponderada,50,49,1,False
+RL ponderada,75,72,3,False
+RL ponderada,100,78,22,False
+RL ponderada,125,82,43,False
+RL ponderada,150,85,65,False
+RL ponderada,200,87,113,False
+Random Forest,50,50,0,True
+Random Forest,75,73,2,True
+Random Forest,100,82,18,True
+Random Forest,125,85,40,True
+Random Forest,150,85,65,True
+Random Forest,200,86,114,True
+Gradient boosting,50,49,1,False
+Gradient boosting,75,71,4,False
+Gradient boosting,100,80,20,False
+Gradient boosting,125,81,44,False
+Gradient boosting,150,82,68,False
+Gradient boosting,200,86,114,False

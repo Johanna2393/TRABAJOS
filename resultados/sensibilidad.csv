@@ -1,0 +1,64 @@
+﻿variante,política,c_a,costo,alertas,fraudes_detectados,importe_perdido,ahorro_%
+GB + Platt,"Umbral 0,5",0.5,3478.19,90,77,3433.19,76.11951673
+GB + Platt,Umbral único óptimo,0.5,4145.79,6827,96,732.29,71.53592278
+GB + Platt,Bayes por transacción,0.5,1489.47,1352,73,813.47,89.77362841
+GB balanceado,"Umbral 0,5",0.5,3122.62,256,87,2994.62,78.56078171
+GB balanceado,Umbral único óptimo,0.5,4305.3,7919,100,345.8,70.4407624
+GB balanceado,Bayes por transacción,0.5,20413.32,40807,90,9.82,-40.1533403
+GB submuestreo + corrección DP,"Umbral 0,5",0.5,3278.41,85,75,3235.91,77.49116203
+GB submuestreo + corrección DP,Umbral único óptimo,0.5,3568.69,3494,95,1821.69,75.49816375
+GB submuestreo + corrección DP,Bayes por transacción,0.5,2118.34,430,74,1903.34,85.45594607
+GB + Platt,"Umbral 0,5",1,3523.19,90,77,3433.19,75.81055668
+GB + Platt,Umbral único óptimo,1,7559.29,6827,96,732.29,48.09958675
+GB + Platt,Bayes por transacción,1,2629.67,700,50,1929.67,81.94526738
+GB balanceado,"Umbral 0,5",1,3250.62,256,87,2994.62,77.68196202
+GB balanceado,Umbral único óptimo,1,3931.48,940,88,2991.48,73.00732785
+GB balanceado,Bayes por transacción,1,29674.14,29627,63,47.14,-103.7360822
+GB submuestreo + corrección DP,"Umbral 0,5",1,3320.91,85,75,3235.91,77.19936643
+GB submuestreo + corrección DP,Umbral único óptimo,1,5315.69,3494,95,1821.69,63.50364813
+GB submuestreo + corrección DP,Bayes por transacción,1,2830.97,267,49,2563.97,80.56318611
+GB + Platt,"Umbral 0,5",2,3613.19,90,77,3433.19,75.19263659
+GB + Platt,Umbral único óptimo,2,2996.49,242,87,2512.49,79.42676239
+GB + Platt,Bayes por transacción,2,2635.54,349,45,1937.54,81.90496526
+GB balanceado,"Umbral 0,5",2,3506.62,256,87,2994.62,75.92432264
+GB balanceado,Umbral único óptimo,2,4871.48,940,88,2991.48,66.55349575
+GB balanceado,Bayes por transacción,2,38013.36,18891,53,231.36,-160.9913223
+GB submuestreo + corrección DP,"Umbral 0,5",2,3405.91,85,75,3235.91,76.61577523
+GB submuestreo + corrección DP,Umbral único óptimo,2,4483.28,1327,94,1829.28,69.21879109
+GB submuestreo + corrección DP,Bayes por transacción,2,2911.84,170,44,2571.84,80.00795057
+GB + Platt,"Umbral 0,5",5,3883.19,90,77,3433.19,73.33887631
+GB + Platt,Umbral único óptimo,5,3722.49,242,87,2512.49,74.44220696
+GB + Platt,Bayes por transacción,5,3324.2,138,39,2634.2,77.17677801
+GB balanceado,"Umbral 0,5",5,4274.62,256,87,2994.62,70.6514045
+GB balanceado,Umbral único óptimo,5,7691.48,940,88,2991.48,47.19199945
+GB balanceado,Bayes por transacción,5,43926.66,8727,46,291.66,-201.5907323
+GB submuestreo + corrección DP,"Umbral 0,5",5,3660.91,85,75,3235.91,74.86500162
+GB submuestreo + corrección DP,Umbral único óptimo,5,3672.12,106,81,3142.12,74.78803624
+GB submuestreo + corrección DP,Bayes por transacción,5,3189.69,119,40,2594.69,78.10029392
+GB + Platt,"Umbral 0,5",10,4333.19,90,77,3433.19,70.24927583
+GB + Platt,Umbral único óptimo,10,4932.49,242,87,2512.49,66.13461458
+GB + Platt,Bayes por transacción,10,3615.79,72,35,2895.79,75.17478556
+GB balanceado,"Umbral 0,5",10,5554.62,256,87,2994.62,61.8632076
+GB balanceado,Umbral único óptimo,10,5495.63,84,75,4655.63,62.26821989
+GB balanceado,Bayes por transacción,10,46122,4561,41,512,-216.6634512
+GB submuestreo + corrección DP,"Umbral 0,5",10,4085.91,85,75,3235.91,71.94704562
+GB submuestreo + corrección DP,Umbral único óptimo,10,4202.12,106,81,3142.12,71.14917346
+GB submuestreo + corrección DP,Bayes por transacción,10,3448.53,79,36,2658.53,76.32315573
+GB + Platt,"Umbral 0,5",20,5233.19,90,77,3433.19,64.07007489
+GB + Platt,Umbral único óptimo,20,6163.09,43,42,5303.09,57.68558715
+GB + Platt,Bayes por transacción,20,4251.06,49,32,3271.06,70.81316225
+GB balanceado,"Umbral 0,5",20,8114.62,256,87,2994.62,44.28681379
+GB balanceado,Umbral único óptimo,20,8562.14,68,67,7202.14,41.21424045
+GB balanceado,Bayes por transacción,20,47760.09,2361,39,540.09,-227.9102148
+GB submuestreo + corrección DP,"Umbral 0,5",20,4935.91,85,75,3235.91,66.11113362
+GB submuestreo + corrección DP,Umbral único óptimo,20,5262.12,106,81,3142.12,63.8714479
+GB submuestreo + corrección DP,Bayes por transacción,20,4328.82,65,33,3028.82,70.27927929
+GB + Platt,"Umbral 0,5",50,7933.19,90,77,3433.19,45.53247204
+GB + Platt,Umbral único óptimo,50,7453.09,43,42,5303.09,48.82873246
+GB + Platt,Bayes por transacción,50,5241.02,36,28,3441.02,64.01631584
+GB balanceado,"Umbral 0,5",50,15794.62,256,87,2994.62,-8.442367623
+GB balanceado,Umbral único óptimo,50,10602.14,68,67,7202.14,27.20805164
+GB balanceado,Bayes por transacción,50,49225.05,959,31,1275.05,-237.9683062
+GB submuestreo + corrección DP,"Umbral 0,5",50,7485.91,85,75,3235.91,48.6033976
+GB submuestreo + corrección DP,Umbral único óptimo,50,13679.69,15,15,12929.69,6.078273998
+GB submuestreo + corrección DP,Bayes por transacción,50,5692.39,44,27,3492.39,60.91730925
