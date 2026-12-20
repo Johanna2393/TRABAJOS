@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detección de fraude con tarjetas de crédito · Grupo 8</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10); --wash: rgba(37,125,224,0.07);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --critical-ink: #b3261e; --good-ink: #006c10;
+  --mute: #c9c9c9; --link: #045f83; --acc: #006e64;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10); --wash: rgba(51,140,237,0.12);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --critical-ink: #ff8a80; --good-ink: #53c556; --mute: #4a4a4a;
+    --link: #6cc3e8; --acc: #4fd1c0;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark; --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10); --wash: rgba(51,140,237,0.12);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --critical-ink: #ff8a80; --good-ink: #53c556; --mute: #4a4a4a;
+  --link: #6cc3e8; --acc: #4fd1c0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* ---------- Encabezado común y navegación de secciones ---------- */
+.banner { background: #0a1f37; color: #fff; border-bottom: 5px solid #00867a; }
+.banner > div { max-width: 1100px; margin: 0 auto; padding: 24px 20px 0; }
+.banner .kicker { color: #65dfce; letter-spacing: .11em; font-size: 13px; font-weight: 700; }
+.banner h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; margin: 10px 0 4px; color: #fff; }
+.banner .prog { color: #c8d6e3; margin: 0 0 18px; }
+.banner-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.secnav { display: flex; gap: 6px; }
+.secnav button { border: 0; font: inherit; font-size: 15px; font-weight: 650; padding: 11px 18px; cursor: pointer;
+  border-radius: 10px 10px 0 0; background: rgba(255,255,255,.12); color: #dce8f2; }
+.secnav button:hover { background: rgba(255,255,255,.2); }
+.secnav button[aria-selected="true"] { background: #00867a; color: #fff; }
+.secnav b { color: #65dfce; margin-right: 6px; }
+.secnav button[aria-selected="true"] b { color: #fff; }
+#tema { margin-bottom: 10px; background: transparent; color: #dce8f2; border: 1px solid rgba(255,255,255,.3); border-radius: 8px;
+  padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.seccion { display: none; } .seccion.on { display: block; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 40px; }
+.creditos { max-width: 1100px; margin: 0 auto; padding: 0 20px 32px; font-size: 14px; color: var(--ink-2); }
+
+/* ---------- Sección 1: materiales ---------- */
+.mat section { border-bottom: 1px solid var(--grid); padding: 15px 0; }
+.mat h2 { font-size: 21px; margin: 0 0 6px; }
+.mat p { margin: 5px 0; font-size: 16px; }
+.mat a, .mat .ir { color: var(--link); display: inline-block; margin: 3px 22px 3px 0; font-weight: bold; text-underline-offset: 4px; }
+.mat .ir { background: none; border: 0; padding: 0; font: inherit; font-weight: bold; cursor: pointer; text-decoration: underline; }
+.mat em { color: var(--acc); font-style: normal; margin-right: 15px; }
+.mat summary { cursor: pointer; font-weight: bold; color: var(--link); }
+.mat details a { font-size: 15px; }
+
+/* ---------- Sección 2: tablero ejecutivo ---------- */
+.dhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+.tab h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
+.tab h2 { font-size: 18px; margin: 0 0 4px; }
+.tab h3 { font-size: 15px; margin: 0 0 10px; }
+.sub { color: var(--ink-2); margin: 0; font-size: 13.5px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 14px; padding: 20px; overflow-x: auto; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+.kpi .lab { color: var(--ink-2); font-size: 13px; }
+.kpi .val { font-size: 34px; font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; }
+.kpi .note { color: var(--ink-2); font-size: 12.5px; }
+.red { color: var(--critical-ink); } .green { color: var(--good-ink); }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 0; }
+.tabs button { border: 0; font: inherit; font-size: 15px; font-weight: 650; padding: 12px 14px; cursor: pointer;
+  border-radius: 12px 12px 0 0; background: var(--tb); color: var(--tc); opacity: .78; transition: opacity .12s, transform .12s; }
+.tabs button:hover { opacity: 1; }
+.tabs button[aria-selected="true"] { background: var(--ta); color: #fff; opacity: 1; }
+.tabs button[data-p="resumen"]    { --tb: #cce3fd; --tc: #0e3d7e; --ta: #0e3d7e; }
+.tabs button[data-p="costos"]     { --tb: #b6d5f8; --tc: #0f4a96; --ta: #1757ac; }
+.tabs button[data-p="modelos"]    { --tb: #9dc8f7; --tc: #0f4a96; --ta: #2370cd; }
+.tabs button[data-p="validacion"] { --tb: #84b9f3; --tc: #0e3d7e; --ta: #257de0; }
+.tabs button[data-p="comparar"]   { --tb: #a0e2d7; --tc: #07564b; --ta: #08675a; }
+.tabbar { height: 5px; border-radius: 0 0 4px 4px; background: var(--barra, #0e3d7e); margin-bottom: 20px; transition: background .12s; }
+.panel { display: none; } .panel.on { display: block; }
+.lead { font-size: 17px; margin: 0 0 18px; max-width: 100%; }
+.lead b { font-weight: 650; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+.takeaways { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.takeaways li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.takeaways svg { width: 18px; height: 18px; margin-top: 2px; }
+.takeaways b { display: block; }
+.takeaways span { color: var(--ink-2); font-size: 13.5px; }
+.decision { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.dec { border: 1px solid var(--ring); border-radius: 12px; padding: 16px; border-top: 4px solid var(--c); background: var(--surface); }
+.dec .ico { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-2);
+  text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+.dec .ico svg { width: 18px; height: 18px; color: var(--c); }
+.dec p { margin: 0; font-size: 14px; } .dec p.t { font-weight: 650; font-size: 15px; margin-bottom: 6px; }
+svg.ch { display: block; width: 100%; height: auto; overflow: visible; }
+svg.ch text { fill: var(--ink-2); font-size: 12px; font-family: inherit; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.legend i.dot { width: 10px; height: 10px; border-radius: 50%; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: left; color: var(--ink-2); font-weight: 600; font-size: 12.5px; padding: 7px 8px; border-bottom: 1px solid var(--axis); }
+td { padding: 8px; border-bottom: 1px solid var(--grid); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.small { color: var(--ink-2); font-size: 12.5px; margin-top: 10px; }
+.mt { margin-top: 16px; }
+.tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface); color: var(--ink); border: 1px solid var(--ring);
+  border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.12); opacity: 0; transition: opacity .08s; }
+.tip .tt { font-weight: 600; margin-bottom: 3px; }
+.tip .row { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.tip .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.foot { color: var(--ink-2); font-size: 12.5px; margin-top: 22px; }
+select { font: inherit; height: 40px; line-height: 1.2; padding: 4px; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; }
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } .layout, .decision { grid-template-columns: 1fr; } }
+@media (max-width: 740px) { .tabs { grid-template-columns: repeat(2, 1fr); } .kpi .val { font-size: 23px; } .card { padding: 12px; } svg.ch { min-width: 630px; }
+  .secnav button { padding: 10px 12px; font-size: 14px; } }
+@media print { .mat section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <div>
+    <div class="kicker">UNIVERSIDAD NACIONAL DEL CALLAO &nbsp;/&nbsp; MICD103 &nbsp;/&nbsp; GRUPO 8</div>
+    <h1>Detección de fraude con tarjetas de crédito</h1>
+    <p class="prog">Maestría en Inteligencia Artificial y Ciencia de Datos</p>
+    <div class="banner-row">
+      <nav class="secnav" role="tablist" aria-label="Secciones">
+        <button role="tab" aria-selected="true" data-s="materiales"><b>1</b>Materiales del proyecto</button>
+        <button role="tab" aria-selected="false" data-s="tablero"><b>2</b>Tablero ejecutivo</button>
+      </nav>
+      <button id="tema" type="button">Cambiar tema</button>
+    </div>
+  </div>
+</header>
+
+<!-- =================== SECCIÓN 1: MATERIALES =================== -->
+<div class="seccion on" id="materiales" role="tabpanel">
+  <main class="wrap mat">
+    <section><h2><em>01</em>Presentación</h2><p>El PowerPoint contiene 25 diapositivas con notas del orador.</p>
+      <a href="01_Presentacion/Fraude_Grupo_8.pptx">PowerPoint</a><a href="01_Presentacion/Fraude_Grupo_8.pdf">PDF de respaldo</a><a href="01_Presentacion/Guia_de_exposicion.html">Guía de exposición</a></section>
+    <section><h2><em>02</em>Artículo científico</h2><p>Validación temporal, calibración de probabilidades y análisis de costos.</p>
+      <a href="02_Articulo/Articulo_cientifico_Grupo_8.pdf">Leer artículo</a><a href="02_Articulo/Articulo_cientifico_Grupo_8.docx">Word editable</a></section>
+    <section><h2><em>03</em>Demostración interactiva</h2><p>En Comparación, cambie de umbral para observar las falsas alertas. En el simulador, elija Random Forest, umbral 0,10 y costo 5 UM para reproducir las 147 revisiones.</p>
+      <button class="ir" type="button" data-ir="tablero">Tablero ejecutivo (sección 2)</button><a href="04_Repositorio/graficos/Observatorio_Grupo8.html">Simulador de umbrales</a><a href="04_Repositorio/graficos/Mapa_3D.html">Mapa 3D</a></section>
+    <section><h2><em>04</em>Cuaderno y resultados</h2><p>El cuaderno contiene las salidas ejecutadas. Para repetir el análisis puede subirlo a Google Colab.</p>
+      <a href="04_Repositorio/codigo/Fraude_tarjeta_credito_proyecto_(1).ipynb">Cuaderno IPYNB</a><a href="04_Repositorio/README.md">Reproducción</a><a href="04_Repositorio/datos/diccionario_datos.csv">Diccionario</a><a href="04_Repositorio/resultados/costos.csv">Costos de 36 políticas</a></section>
+    <section><details><summary>Cinco gráficos exploratorios</summary><a href="04_Repositorio/graficos/01_tasa_fraude_por_hora.html">01 tasa fraude por hora</a><a href="04_Repositorio/graficos/02_dispersion_V14_V17.html">02 dispersion v14 v17</a><a href="04_Repositorio/graficos/03_importe_por_franja.html">03 importe por franja</a><a href="04_Repositorio/graficos/04_distribucion_importe.html">04 distribucion importe</a><a href="04_Repositorio/graficos/05_correlacion_spearman.html">05 correlacion spearman</a></details></section>
+    <section><details><summary>Tablas de resultados</summary><a href="04_Repositorio/resultados/atipicos.csv">Atipicos</a><a href="04_Repositorio/resultados/bootstrap_clase.csv">Bootstrap clase</a><a href="04_Repositorio/resultados/bootstrap_costos.csv">Bootstrap costos</a><a href="04_Repositorio/resultados/bootstrap_mismo_modelo.csv">Bootstrap mismo modelo</a><a href="04_Repositorio/resultados/calibracion.csv">Calibracion</a><a href="04_Repositorio/resultados/capacidad.csv">Capacidad</a><a href="04_Repositorio/resultados/clasificacion_05.csv">Clasificacion 05</a><a href="04_Repositorio/resultados/comparacion_F1.csv">Comparacion f1</a><a href="04_Repositorio/resultados/comparacion_RF_RL.csv">Comparacion rf rl</a><a href="04_Repositorio/resultados/contraste_bosque_GB.csv">Contraste bosque gb</a><a href="04_Repositorio/resultados/costos.csv">Costos</a><a href="04_Repositorio/resultados/cruce_de_alertas.csv">Cruce de alertas</a><a href="04_Repositorio/resultados/diagnostico.csv">Diagnostico</a><a href="04_Repositorio/resultados/diferencias_RF_RL.csv">Diferencias rf rl</a><a href="04_Repositorio/resultados/estabilidad.csv">Estabilidad</a><a href="04_Repositorio/resultados/fraudes_por_importe.csv">Fraudes por importe</a><a href="04_Repositorio/resultados/intervalos_F1.csv">Intervalos f1</a><a href="04_Repositorio/resultados/intervalos_descriptivos.csv">Intervalos descriptivos</a><a href="04_Repositorio/resultados/montecarlo.csv">Montecarlo</a><a href="04_Repositorio/resultados/permutaciones.csv">Permutaciones</a><a href="04_Repositorio/resultados/regresion_importe.csv">Regresion importe</a><a href="04_Repositorio/resultados/sensibilidad.csv">Sensibilidad</a><a href="04_Repositorio/resultados/tasas_horarias.csv">Tasas horarias</a><a href="04_Repositorio/resultados/umbrales_F2.csv">Umbrales f2</a><a href="04_Repositorio/resultados/validacion.csv">Validacion</a></details></section>
+  </main>
+</div>
+
+<!-- =================== SECCIÓN 2: TABLERO EJECUTIVO =================== -->
+<div class="seccion" id="tablero" role="tabpanel">
+<div class="wrap tab">
+  <div class="dhead">
+    <div>
+      <h1>Tablero ejecutivo</h1>
+      <p class="sub">Prueba temporal (último 30 %) · 85.118 transacciones y 107 fraudes</p>
+    </div>
+  </div>
+
+  <section class="kpis" aria-label="Indicadores clave">
+    <div class="card kpi"><div class="lab">Dinero en riesgo sin modelo</div><div class="val">14.564,99</div>
+      <div class="note">Unidades monetarias (UM) en 107 fraudes</div></div>
+    <div class="card kpi"><div class="lab">Ahorro simulado a 5 UM por alerta</div><div class="val green">78,1 %</div>
+      <div class="note">Regla de costo con probabilidades calibradas</div></div>
+    <div class="card kpi"><div class="lab">Alertas de la regla de costo</div><div class="val">119</div>
+      <div class="note">40 fraudes y 79 pagos legítimos</div></div>
+    <div class="card kpi"><div class="lab">Diferencia relativa en AP</div><div class="val red">+11,8 %</div>
+      <div class="note">Partición aleatoria frente a temporal</div></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Temas">
+    <button role="tab" aria-selected="true" data-p="resumen">Resumen</button>
+    <button role="tab" aria-selected="false" data-p="costos">Costos</button>
+    <button role="tab" aria-selected="false" data-p="modelos">Modelos</button>
+    <button role="tab" aria-selected="false" data-p="validacion">Validación</button>
+    <button role="tab" aria-selected="false" data-p="comparar">Comparación</button>
+  </nav>
+  <div class="tabbar" id="tabbar"></div>
+
+  <section class="panel on" id="resumen" role="tabpanel">
+    <p class="lead">Con el modelo de <b>gradient boosting (GB) con submuestreo y corrección de Dal Pozzolo (DP)</b>, la regla de costo detectó 40 de 107 fraudes. Esos 40 casos sumaban el <b>82,2 % del importe</b>. Tras descontar 595 UM de revisiones, el ahorro estimado fue del 78,1 %.</p>
+    <div class="card">
+      <h3>Selección de estrategias frente a no revisar pagos (5 UM por alerta)</h3>
+      <div id="chResumen"></div>
+    </div>
+    <div class="decision">
+      <div class="dec" style="--c: var(--good)"><div class="ico" id="i1"></div>
+        <p class="t">Costo total de 3.189,69 UM</p><p>El costo suma 2.594,69 UM en fraudes omitidos y 119 revisiones de 5 UM. Se supone que revisar evita toda la pérdida detectada.</p></div>
+      <div class="dec" style="--c: var(--critical)"><div class="ico" id="i2"></div>
+        <p class="t">Riesgo de exceso de alertas</p><p>El modelo balanceado sin calibrar genera 8.727 alertas y cuesta unas 3 veces más que no tener modelo (43.927 frente a 14.565).</p></div>
+      <div class="dec" style="--c: var(--warning)"><div class="ico" id="i3"></div>
+        <p class="t">Cambio entre jornadas</p><p>La tasa bajó del 0,1886 % al 0,1441 % (−23,6 % relativo). Dos días son insuficientes para establecer una tendencia.</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="costos" role="tabpanel">
+    <p class="lead">Con el mismo GB corregido, la regla <b>probabilidad × importe ≥ costo de revisión</b> produjo el mayor ahorro de las tres políticas en los siete escenarios. El intervalo de la tabla usa el GB original como referencia.</p>
+    <div class="layout">
+      <div class="card">
+        <h3>Ahorro según el costo de revisar una alerta</h3>
+        <p class="sub" style="margin:-6px 0 8px">Modelo: GB submuestreo + corrección de Dal Pozzolo (calibrado)</p>
+        <div class="legend" id="legCostos"></div>
+        <div id="chCostos"></div>
+      </div>
+      <div class="card">
+        <h3>Qué significa</h3>
+        <ul class="takeaways" id="tkCostos"></ul>
+        <h3 class="mt">Ahorro adicional frente al GB original</h3>
+        <table id="tSig"></table>
+        <p class="small">Intervalo del 95 % de 1.000 remuestreos pareados frente al GB original con umbral 0,5. Un intervalo que contiene cero admite diferencias en ambos sentidos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="modelos" role="tabpanel">
+    <p class="lead">En prueba, el <b>GB balanceado</b> predijo en promedio 24,15 veces la tasa de fraude observada. Una razón próxima a uno indica concordancia global, aunque puede esconder errores por nivel de riesgo.</p>
+    <div class="layout">
+      <div class="card">
+        <h3>¿Cuánto fraude cree el modelo que hay?</h3>
+        <p class="sub" style="margin:-6px 0 8px">Fraude predicho / fraude real (1 = correcto, escala logarítmica)</p>
+        <div id="chModelos"></div>
+      </div>
+      <div class="card">
+        <h3>Qué significa</h3>
+        <ul class="takeaways" id="tkModelos"></ul>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>Clasificación con el umbral tradicional (0,5)</h3>
+      <table id="tModelos"></table>
+      <p class="small">Precisión = de cada alerta, cuántas son fraude. Recall = de cada fraude, cuántos se detectan. En negrita, el mejor de cada columna.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="validacion" role="tabpanel">
+    <p class="lead">Al mezclar las dos jornadas, el modelo obtuvo una <b>precisión promedio (AP)</b> mayor en las cinco semillas. Este ensayo usa el primer día para entrenar y el segundo para evaluar. La comparación principal usa los tres bloques de la tabla.</p>
+    <div class="layout">
+      <div class="card">
+        <h3>AP del mismo modelo con dos formas de evaluar</h3>
+        <div class="legend" id="legVal"></div>
+        <div id="chVal"></div>
+      </div>
+      <div class="card">
+        <h3>Qué significa</h3>
+        <ul class="takeaways" id="tkVal"></ul>
+        <h3 class="mt">Bloques temporales usados</h3>
+        <table id="tBloques"></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="comparar" role="tabpanel">
+    <p class="lead">Al umbral 0,5, el bosque detectó 75 fraudes con solo dos falsas alertas. La logística ponderada detectó 96, pero envió a revisión 3.777 pagos legítimos.</p>
+    <div class="card"><h3>Clasificación en las mismas 85.118 operaciones</h3>
+    <label>Umbral <select id="cut"><option value="base">0,5 para ambos modelos</option><option value="f1">Elegido por F1 en calibración</option></select></label><table id="pair" class="mt"></table>
+    <p class="small">AP resume la calidad del orden de los puntajes. La diferencia observada de AP fue 0,0272 a favor del bosque. El intervalo bootstrap pareado del 95 % va de −0,0212 a 0,0776.</p></div>
+    <div class="card mt"><h3>Costos de las 36 combinaciones evaluadas a 5 UM por alerta</h3>
+    <label>Política <select id="policy"><option value="">Todas</option><option>Umbral 0,5</option><option>Umbral único óptimo</option><option>Bayes por transacción</option></select></label>
+    <p class="small">El umbral único minimiza el costo en la cuadrícula de calibración. La regla de Bayes compara la pérdida esperada con el costo por revisión. RL significa regresión logística. Los importes se expresan en UM.</p><table id="grid"></table></div>
+  </section>
+  <div class="foot">Datos ULB de septiembre de 2013. Resultados del cuaderno Fraude_tarjeta_credito_proyecto_(1).ipynb, secciones 5 y 6. Los ahorros corresponden a una simulación retrospectiva sin límite de revisiones.</div>
+</div>
+</div>
+
+<footer class="creditos">Mariela Angles Mengoa, Wilfredo Castro Cabanillas, Leonardo Chavez Canto, Johanna Condori Gutierrez y Dunker Chuck Chavez Soto.</footer>
+<div class="tip" id="tip"></div>
+
+<script>
+// -------------------------------------------------------------- Datos reales del cuaderno
+const CAS = [0.5, 1, 2, 5, 10, 20, 50];
+const COSTOS = {'Regla de costo (Bayes)': [85.5, 80.6, 80.0, 78.1, 76.3, 70.3, 60.9],
+                'Umbral 0,5': [77.5, 77.2, 76.6, 74.9, 71.9, 66.1, 48.6],
+                'Umbral fijo optimizado': [75.5, 63.5, 69.2, 74.8, 71.1, 63.9, 6.1]};
+const SERIE = {'Regla de costo (Bayes)': 's1', 'Umbral 0,5': 's2', 'Umbral fijo optimizado': 's3'};
+const RESUMEN = [
+  ['Regla de costo · GB submuestreo + DP (calibrado)', 78.1, 119, 40, 'good'],
+  ['Regla de costo · logística ponderada + Platt', 78.0, 122, 40, 'good'],
+  ['Bosque · umbral de costo fijo', 77.3, 147, 85, 'neutral'],
+  ['Regla de costo · GB + Platt (calibrado)', 77.2, 138, 39, 'good'],
+  ['Regla de costo · regresión logística + Platt', 75.9, 109, 35, 'neutral'],
+  ['Umbral 0,5 · GB (práctica habitual)', 73.3, 90, 77, 'neutral'],
+  ['Umbral 0,5 · regresión logística', 39.3, 76, 53, 'neutral'],
+  ['Regla de costo · GB balanceado (sin calibrar)', -201.6, 8727, 46, 'critical']];
+const SIG = [[1.0, 692.22, -109.45725, 1742.1995], [2.0, 701.35, -91.71925, 1748.406], [5.0, 693.5, -113.78875, 1698.45775], [10.0, 884.66, 99.34625, 1898.311], [20.0, 904.37, 255.0525, 1657.4345]];
+const CALIB = [['GB balanceado', 24.154, 'mal'], ['GB submuestreo', 4.302, 'mal'], ['Regresión logística', 1.314, 'medio'],
+               ['GB (sin rebalanceo)', 0.884, 'bien'], ['GB submuestreo + corrección DP', 0.981, 'bien'], ['GB + Platt', 1.010, 'bien']];
+const D1 = [['Gradient boosting', 0.8556, 0.7196, 0.7817, 14.4], ['GB balanceado', 0.3398, 0.8131, 0.4793, 66.0],
+            ['GB submuestreo', 0.2862, 0.8131, 0.4234, 71.4], ['Regresión logística', 0.6974, 0.4953, 0.5792, 30.3]];
+const VALID = [[0, 0.7399, 0.8401], [1, 0.7595, 0.8534], [2, 0.7250, 0.8270], [3, 0.7458, 0.8242], [4, 0.7560, 0.8225]];
+const BLOQUES = [['Entrenamiento', 'Primer 60 %', 170235, 342, 0.201], ['Calibración', 'Siguiente 10 %', 28373, 24, 0.085],
+                 ['Prueba', 'Último 30 %', 85118, 107, 0.126]];
+
+// -------------------------------------------------------------- Utilidades
+const NS = 'http://www.w3.org/2000/svg', $ = s => document.querySelector(s);
+function nf(x, d = 1) { const [i, f] = Math.abs(x).toFixed(d).split('.');
+  return (x < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (f ? ',' + f : ''); }
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+function el(t, a = {}, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+function txt(p, x, y, s, a = {}, ink = false) { const t = el('text', {x, y, ...a}, p); t.textContent = s; if (ink) t.style.fill = cssv('ink'); return t; }
+const ICON = {
+  good: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  warning: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.3l7 12.6H1z" fill="currentColor"/><path d="M8 6v3.6M8 11.6v.4" stroke="#0b0b0b" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  critical: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  info: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M8 7.2v4.2M8 4.8v.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>'};
+const tip = $('#tip');
+function showTip(h, ev) { tip.innerHTML = h; tip.style.opacity = 1; const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14; if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+const hideTip = () => tip.style.opacity = 0;
+function takeaways(sel, items) {
+  $(sel).innerHTML = items.map(([s, b, t]) => `<li><span style="color:var(--${s === 'info' ? 's1' : s})">${ICON[s]}</span><div><b>${b}</b><span>${t}</span></div></li>`).join('');
+}
+
+// -------------------------------------------------------------- Resumen: barras horizontales
+function chResumen() {
+  const box = $('#chResumen'); box.innerHTML = '';
+  const W = 1000, fila = 44, m = {l: 360, r: 70, t: 6, b: 30}, H = m.t + m.b + fila * RESUMEN.length;
+  const svg = el('svg', {class: 'ch', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Ahorro por estrategia'}, box);
+  const lo = -100, hi = 100, x = v => m.l + (Math.max(v, lo) - lo) / (hi - lo) * (W - m.l - m.r);
+  [-100, -50, 0, 50, 100].forEach(t => { el('line', {x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, stroke: t === 0 ? cssv('axis') : cssv('grid')}, svg);
+    txt(svg, x(t), H - 8, nf(t, 0) + ' %', {'text-anchor': 'middle'}); });
+  RESUMEN.forEach((r, i) => {
+    const y = m.t + i * fila + 9, h = fila - 18, color = r[4] === 'good' ? cssv('s1') : r[4] === 'critical' ? cssv('critical') : cssv('mute');
+    txt(svg, m.l - 12, y + h / 2 + 4, r[0], {'text-anchor': 'end'}, true);
+    const x0 = x(Math.min(0, r[1])), x1 = x(Math.max(0, r[1]));
+    el('rect', {x: x0, y, width: Math.max(x1 - x0, 1), height: h, rx: 4, fill: color}, svg);
+    const lab = txt(svg, r[1] >= 0 ? x1 + 8 : x0 + 8, y + h / 2 + 4, nf(r[1]) + ' %' + (r[1] < lo ? ' (fuera de escala)' : ''),
+      {'font-weight': 700}, r[1] >= 0);
+    if (r[1] < 0) lab.style.fill = '#fff';
+    const hit = el('rect', {x: m.l, y: y - 6, width: W - m.l - m.r, height: fila, fill: 'transparent'}, svg);
+    hit.addEventListener('mousemove', ev => showTip(`<div class="tt">${r[0]}</div><div class="row"><span>Ahorro</span><b>${nf(r[1])} %</b></div>
+      <div class="row"><span>Alertas</span><b>${nf(r[2], 0)}</b></div><div class="row"><span>Fraudes detectados</span><b>${r[3]} de 107</b></div>`, ev));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+}
+
+// -------------------------------------------------------------- Costos: líneas
+function chCostos() {
+  const box = $('#chCostos'); box.innerHTML = '';
+  const W = 640, H = 330, m = {l: 46, r: 150, t: 10, b: 44};
+  const svg = el('svg', {class: 'ch', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Ahorro según costo de revisión'}, box);
+  const x = v => m.l + (Math.log(v) - Math.log(0.5)) / (Math.log(100)) * (W - m.l - m.r);
+  const y = v => m.t + (100 - v) / 100 * (H - m.t - m.b);
+  [0, 25, 50, 75, 100].forEach(t => { el('line', {x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: t ? cssv('grid') : cssv('axis')}, svg);
+    txt(svg, m.l - 8, y(t) + 4, t + ' %', {'text-anchor': 'end'}); });
+  CAS.forEach(c => txt(svg, x(c), H - m.b + 18, nf(c, c < 1 ? 1 : 0), {'text-anchor': 'middle'}));
+  txt(svg, (m.l + W - m.r) / 2, H - 6, 'Costo de revisar una alerta (escala log)', {'text-anchor': 'middle'});
+  const ends = [];
+  Object.entries(COSTOS).forEach(([k, v]) => {
+    el('path', {d: v.map((d, i) => `${i ? 'L' : 'M'}${x(CAS[i])},${y(d)}`).join(''), fill: 'none', stroke: cssv(SERIE[k]),
+      'stroke-width': k.startsWith('Regla') ? 3 : 2, 'stroke-linejoin': 'round'}, svg);
+    v.forEach((d, i) => el('circle', {cx: x(CAS[i]), cy: y(d), r: 4, fill: cssv(SERIE[k]), stroke: cssv('surface'), 'stroke-width': 2}, svg));
+    ends.push({k, y: y(v[v.length - 1])});
+  });
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+  ends.forEach(e => txt(svg, W - m.r + 10, e.y + 4, e.k, {}, true));
+  const cross = el('line', {y1: m.t, y2: H - m.b, stroke: cssv('axis'), opacity: 0}, svg);
+  const hit = el('rect', {x: m.l - 10, y: m.t, width: W - m.l - m.r + 20, height: H - m.t - m.b, fill: 'transparent'}, svg);
+  hit.addEventListener('mousemove', ev => {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const px = pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+    let i = 0; CAS.forEach((c, j) => { if (Math.abs(x(c) - px) < Math.abs(x(CAS[i]) - px)) i = j; });
+    cross.setAttribute('x1', x(CAS[i])); cross.setAttribute('x2', x(CAS[i])); cross.setAttribute('opacity', 1);
+    showTip(`<div class="tt">Costo por alerta = ${nf(CAS[i], CAS[i] < 1 ? 1 : 0)}</div>` + Object.entries(COSTOS).sort((a, b) => b[1][i] - a[1][i])
+      .map(([k, v]) => `<div class="row"><span><span class="sw" style="background:var(--${SERIE[k]})"></span>${k}</span><b>${nf(v[i])} %</b></div>`).join(''), ev);
+  });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
+  $('#legCostos').innerHTML = Object.keys(COSTOS).map(k => `<span><i style="background:var(--${SERIE[k]})"></i>${k}</span>`).join('');
+}
+
+// -------------------------------------------------------------- Modelos: puntos en escala log
+function chModelos() {
+  const box = $('#chModelos'); box.innerHTML = '';
+  const W = 620, fila = 42, m = {l: 210, r: 70, t: 6, b: 34}, H = m.t + m.b + fila * CALIB.length;
+  const svg = el('svg', {class: 'ch', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Fraude predicho sobre fraude real'}, box);
+  const x = v => m.l + (Math.log(v) - Math.log(0.5)) / (Math.log(32) - Math.log(0.5)) * (W - m.l - m.r);
+  el('rect', {x: x(0.8), y: m.t, width: x(1.25) - x(0.8), height: H - m.t - m.b, fill: cssv('good'), opacity: 0.1}, svg);
+  [0.5, 1, 2, 4, 8, 16, 32].forEach(t => { el('line', {x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, stroke: t === 1 ? cssv('axis') : cssv('grid')}, svg);
+    txt(svg, x(t), H - 12, nf(t, t < 1 ? 1 : 0) + '×', {'text-anchor': 'middle'}); });
+  CALIB.forEach((r, i) => {
+    const y = m.t + i * fila + fila / 2, c = r[2] === 'bien' ? cssv('good') : r[2] === 'mal' ? cssv('critical') : cssv('warning');
+    txt(svg, m.l - 12, y + 4, r[0], {'text-anchor': 'end'}, true);
+    el('line', {x1: x(1), x2: x(r[1]), y1: y, y2: y, stroke: cssv('axis'), 'stroke-width': 2}, svg);
+    el('circle', {cx: x(r[1]), cy: y, r: 7, fill: c, stroke: cssv('surface'), 'stroke-width': 2}, svg);
+    txt(svg, x(r[1]) + 12, y + 4, nf(r[1], r[1] > 2 ? 1 : 2) + '×', {'font-weight': 700}, true);
+  });
+}
+
+// -------------------------------------------------------------- Validación: pesas
+function chVal() {
+  const box = $('#chVal'); box.innerHTML = '';
+  const filas = [...VALID.map(r => [`Repetición ${r[0] + 1}`, r[1], r[2]]), ['Promedio', 0.7452, 0.8334]];
+  const W = 620, fila = 44, m = {l: 110, r: 30, t: 6, b: 40}, H = m.t + m.b + fila * filas.length;
+  const svg = el('svg', {class: 'ch', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'AP temporal frente a aleatoria'}, box);
+  const x = v => m.l + (v - 0.70) / 0.18 * (W - m.l - m.r);
+  [0.70, 0.74, 0.78, 0.82, 0.86].forEach(t => { el('line', {x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, stroke: cssv('grid')}, svg);
+    txt(svg, x(t), H - m.b + 18, nf(t, 2), {'text-anchor': 'middle'}); });
+  txt(svg, (m.l + W - m.r) / 2, H - 4, 'AP (más alto = mejor)', {'text-anchor': 'middle'});
+  filas.forEach((f, i) => {
+    const y = m.t + i * fila + fila / 2, prom = f[0] === 'Promedio';
+    txt(svg, m.l - 12, y + 4, f[0], {'text-anchor': 'end', 'font-weight': prom ? 700 : 400}, prom);
+    el('line', {x1: x(f[1]), x2: x(f[2]), y1: y, y2: y, stroke: cssv('axis'), 'stroke-width': 2}, svg);
+    el('circle', {cx: x(f[1]), cy: y, r: prom ? 8 : 6, fill: cssv('s1'), stroke: cssv('surface'), 'stroke-width': 2}, svg);
+    el('circle', {cx: x(f[2]), cy: y, r: prom ? 8 : 6, fill: cssv('s2'), stroke: cssv('surface'), 'stroke-width': 2}, svg);
+    if (prom) { txt(svg, x(f[1]), y - 13, nf(f[1], 3), {'text-anchor': 'middle', 'font-weight': 700}, true);
+      txt(svg, x(f[2]), y - 13, nf(f[2], 3), {'text-anchor': 'middle', 'font-weight': 700}, true); }
+  });
+  $('#legVal').innerHTML = '<span><i class="dot" style="background:var(--s1)"></i>Temporal: entrenar con el pasado, probar con el futuro</span><span><i class="dot" style="background:var(--s2)"></i>Aleatoria: mezclar todo al azar</span>';
+}
+
+// -------------------------------------------------------------- Textos y tablas
+function textos() {
+  ['good', 'critical', 'warning'].forEach((s, i) => $('#i' + (i + 1)).innerHTML = ICON[s] + ['Recomendado', 'Evitar', 'Vigilar'][i]);
+  takeaways('#tkCostos', [
+    ['good', 'Ventaja en los siete escenarios', 'Ahorra entre 61 % y 86 % según el costo de revisar, por encima del umbral 0,5 en todo el rango.'],
+    ['info', 'Su ventaja crece cuando revisar es caro', 'Con costo 50: 60,9 % frente a 48,6 % del umbral 0,5.'],
+    ['warning', 'El umbral fijo optimizado es inestable', 'Se elige con solo 24 fraudes y con costo 50 cae a 6 %.']]);
+  takeaways('#tkModelos', [
+    ['critical', 'Rebalancear infla las probabilidades', 'GB balanceado predice 24 veces la tasa real; con submuestreo, 4,3 veces.'],
+    ['good', 'Ajuste de la tasa media', 'Platt y la corrección de Dal Pozzolo dejan la predicción en ≈ 1× (zona verde).'],
+    ['info', 'Resultado del GB original', 'Gradient boosting: 86 % de sus alertas corresponden a fraudes y detecta 72 % de los fraudes.']]);
+  takeaways('#tkVal', [
+    ['critical', 'La diferencia relativa fue del 11,8 %', 'AP media de 0,8334 frente a 0,7452. Las cinco repeticiones reutilizan las mismas jornadas.'],
+    ['info', 'Por qué pasa', 'Mezclar días permite aprender patrones de ambas jornadas antes de la evaluación.'],
+    ['good', 'Decisión', 'Para comparar las políticas, el último 30 % de las operaciones se reserva para prueba.']]);
+  $('#tSig').innerHTML='<tr><th>UM por alerta</th><th class="num">Ahorro (UM)</th><th class="num">IC del 95 % (UM)</th></tr>'+SIG.map(r=>'<tr><td>'+nf(r[0],0)+'</td><td class="num">'+nf(r[1],2)+'</td><td class="num">'+nf(r[2],2)+' a '+nf(r[3],2)+'</td></tr>').join('');
+  const best = j => Math.max(...D1.map(r => r[j])), bestMin = Math.min(...D1.map(r => r[4]));
+  $('#tModelos').innerHTML = '<tr><th>Modelo</th><th class="num">Precisión</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Alertas falsas</th></tr>' +
+    D1.map(r => `<tr><td>${r[0]}</td>${[1, 2, 3].map(j => `<td class="num" style="${r[j] === best(j) ? 'font-weight:700' : ''}">${nf(r[j] * 100, 0)} %</td>`).join('')}` +
+      `<td class="num" style="${r[4] === bestMin ? 'font-weight:700' : ''}">${nf(r[4], 0)} %</td></tr>`).join('');
+  $('#tBloques').innerHTML = '<tr><th>Bloque</th><th class="num">Transacciones</th><th class="num">Fraudes</th><th class="num">Tasa</th></tr>' +
+    BLOQUES.map(b => `<tr><td>${b[0]}<br><span style="color:var(--ink-2);font-size:12px">${b[1]}</span></td><td class="num">${nf(b[2], 0)}</td><td class="num">${b[3]}</td><td class="num">${nf(b[4], 3)} %</td></tr>`).join('');
+}
+
+// -------------------------------------------------------------- Comparación
+const rowsAll = [["GB submuestreo + corrección DP","Bayes por transacción",119,40,79,67,3189.69,78.10029392],["RL Ponderada + Platt","Bayes por transacción",122,40,82,67,3204.69,77.99730724],["GB","Bayes por transacción",77,39,38,68,3247.56,77.7029713],["Random Forest","Umbral único óptimo",147,85,62,22,3309.85,77.27530194],["Random Forest + Platt","Umbral único óptimo",147,85,62,22,3309.85,77.27530194],["GB + Platt","Bayes por transacción",138,39,99,68,3324.2,77.17677801],["RL + Platt","Bayes por transacción",109,35,74,72,3511.94,75.8877967],["GB submuestreo + corrección DP","Umbral 0,5",85,75,10,32,3660.91,74.86500162],["RL","Bayes por transacción",188,36,152,71,3669.68,74.80478874],["GB submuestreo + corrección DP","Umbral único óptimo",106,81,25,26,3672.12,74.78803624],["GB submuestreo","Umbral único óptimo",106,81,25,26,3672.12,74.78803624],["GB + Platt","Umbral único óptimo",242,87,155,20,3722.49,74.44220696],["GB","Umbral único óptimo",242,87,155,20,3722.49,74.44220696],["GB balanceado + Platt","Bayes por transacción",151,38,113,69,3834.81,73.67104269],["GB","Umbral 0,5",90,77,13,30,3883.19,73.33887631],["GB + Platt","Umbral 0,5",90,77,13,30,3883.19,73.33887631],["RL Ponderada + Platt","Umbral 0,5",77,74,3,33,3912.25,73.13935677],["GB submuestreo","Umbral 0,5",304,87,217,20,4053.95,72.16647591],["GB balanceado","Umbral 0,5",256,87,169,20,4274.62,70.6514045],["Random Forest","Umbral 0,5",77,75,2,32,4709.67,67.66444742],["GB balanceado + Platt","Umbral 0,5",84,75,9,32,5075.63,65.151847],["RL Ponderada","Umbral único óptimo",544,92,452,15,5200.97,64.29129028],["RL Ponderada + Platt","Umbral único óptimo",544,92,452,15,5200.97,64.29129028],["Random Forest","Bayes por transacción",657,39,618,68,5919.59,59.3574043],["RL","Umbral único óptimo",714,92,622,15,6056.05,58.42050012],["RL + Platt","Umbral único óptimo",714,92,622,15,6056.05,58.42050012],["Random Forest + Platt","Bayes por transacción",718,34,684,73,6294.23,56.78520892],["GB submuestreo","Bayes por transacción",1015,42,973,65,7026.1,51.76035136],["GB balanceado + Platt","Umbral único óptimo",940,88,852,19,7691.48,47.19199945],["GB balanceado","Umbral único óptimo",940,88,852,19,7691.48,47.19199945],["RL","Umbral 0,5",76,53,23,54,8843.19,39.28461331],["RL + Platt","Umbral 0,5",76,53,23,54,8843.19,39.28461331],["Random Forest + Platt","Umbral 0,5",1,1,0,106,14569.22,-0.0290422444],["RL Ponderada","Umbral 0,5",3873,96,3777,11,21462.04,-47.35361988],["GB balanceado","Bayes por transacción",8727,46,8681,61,43926.66,-201.5907323],["RL Ponderada","Bayes por transacción",18594,53,18541,54,93053.19,-538.882622]];
+function comp(){
+let vals=$('#cut').value==='base' ? [[75,2,32],[96,3777,11]] : [[78,6,29],[63,1,44]];
+$('#pair').innerHTML='<tr><th>Modelo</th>'+['AP','Alertas','Aciertos','Falsas alertas','Omitidos','Precisión','Sensibilidad','F1'].map(x=>'<th class="num">'+x+'</th>').join('')+'</tr>'+vals.map(([tp,fp,fn],i)=>'<tr><td>'+['Random Forest','RL ponderada'][i]+'</td>'+[nf([.79057859,.76333450][i],4),nf(tp+fp,0),tp,nf(fp,0),fn,nf(100*tp/(tp+fp),1)+' %',nf(100*tp/107,1)+' %',nf(2*tp/(2*tp+fp+fn),4)].map(x=>'<td class="num">'+x+'</td>').join('')+'</tr>').join('');
+$('#grid').innerHTML='<tr><th>Modelo</th><th>Política</th>'+['Alertas','Aciertos','Falsas','Omitidos','Costo (UM)','Ahorro'].map(v=>'<th class="num">'+v+'</th>').join('')+'</tr>'+rowsAll.filter(r=>!$('#policy').value || r[1]===$('#policy').value).map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td>'+r.slice(2).map((v,i)=>'<td class="num">'+nf(v,i==4?2:i==5?1:0)+(i==5?' %':'')+'</td>').join('')+'</tr>').join('');
+}
+$('#policy').onchange=comp;$('#cut').onchange=comp;comp();
+
+// -------------------------------------------------------------- Secciones, pestañas, tema y render
+function dibujar() { chResumen(); chCostos(); chModelos(); chVal(); textos(); }
+function abrirSeccion(id, push = true) {
+  document.querySelectorAll('.secnav button').forEach(b => b.setAttribute('aria-selected', b.dataset.s === id));
+  document.querySelectorAll('.seccion').forEach(s => s.classList.toggle('on', s.id === id));
+  if (id === 'tablero') dibujar();
+  if (push) history.replaceState(null, '', '#' + id);
+  scrollTo({top: 0});
+}
+document.querySelectorAll('.secnav button').forEach(b => b.onclick = () => abrirSeccion(b.dataset.s));
+document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => abrirSeccion(b.dataset.ir));
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(o => o.setAttribute('aria-selected', o === b));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === b.dataset.p));
+  $('#tabbar').style.setProperty('--barra', getComputedStyle(b).getPropertyValue('--ta'));
+  dibujar();
+});
+$('#tema').onclick = () => { const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const act = document.documentElement.dataset.theme || (dark ? 'dark' : 'light');
+  document.documentElement.dataset.theme = act === 'dark' ? 'light' : 'dark'; dibujar(); };
+dibujar();
+if (location.hash === '#tablero') abrirSeccion('tablero', false);
+</script>
+</body>
+</html>
